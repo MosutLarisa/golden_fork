@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "875131247263",
+    "project_id": "goldenfork-ed851",
+    "storage_bucket": "goldenfork-ed851.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875131247263:android:4f5e9deb28edb54498e0aa",
+        "android_client_info": {
+          "package_name": "com.example.golden_fork"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-qtuMmcfavwFnmLXjISkJWWi4_w-4SxQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
