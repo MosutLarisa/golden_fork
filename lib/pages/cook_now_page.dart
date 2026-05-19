@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-//import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../models/recipe_model.dart';
 import '../common/app_theme.dart';
 
@@ -21,13 +21,13 @@ class _CookNowPageState extends State<CookNowPage> {
   void initState() {
     super.initState();
     // Ținem ecranul aprins
-    // WakelockPlus.enable();
+    WakelockPlus.enable();
   }
 
   @override
   void dispose() {
     // Permitem ecranului să se stingă după ce ieșim
-    //WakelockPlus.disable();
+    WakelockPlus.disable();
     _pageController.dispose();
     super.dispose();
   }
@@ -122,6 +122,7 @@ class _CookNowPageState extends State<CookNowPage> {
                     borderRadius: BorderRadius.circular(30),
                   ),
                   elevation: 5,
+                  // ignore: deprecated_member_use
                   shadowColor: AppTheme.primary.withOpacity(0.5),
                 ),
                 child: Row(
@@ -254,6 +255,7 @@ class _CookStepViewState extends State<_CookStepView> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
+              // ignore: deprecated_member_use
               color: AppTheme.primary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
@@ -291,17 +293,20 @@ class _CookStepViewState extends State<_CookStepView> {
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
               decoration: BoxDecoration(
                 color: _remainingSeconds == 0
+                    // ignore: deprecated_member_use
                     ? Colors.green.withOpacity(0.2) // Se face verde când e gata
                     : (isDark ? Colors.grey[900] : Colors.white),
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(
                   color: _remainingSeconds == 0
                       ? Colors.green
+                      // ignore: deprecated_member_use
                       : AppTheme.primary.withOpacity(0.3),
                   width: 2,
                 ),
                 boxShadow: [
                   BoxShadow(
+                    // ignore: deprecated_member_use
                     color: Colors.black.withOpacity(0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 5),

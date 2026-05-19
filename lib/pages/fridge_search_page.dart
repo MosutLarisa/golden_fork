@@ -107,6 +107,7 @@ class _FridgeSearchPageState extends State<FridgeSearchPage> {
                         borderRadius: BorderRadius.circular(15),
                         boxShadow: [
                           BoxShadow(
+                            // ignore: deprecated_member_use
                             color: Colors.black.withOpacity(0.05),
                             blurRadius: 10,
                           ),
@@ -134,6 +135,7 @@ class _FridgeSearchPageState extends State<FridgeSearchPage> {
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
                         BoxShadow(
+                          // ignore: deprecated_member_use
                           color: AppTheme.primary.withOpacity(0.4),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
@@ -166,6 +168,7 @@ class _FridgeSearchPageState extends State<FridgeSearchPage> {
                           color: Colors.white,
                         ),
                       ),
+                      // ignore: deprecated_member_use
                       backgroundColor: AppTheme.primary.withOpacity(0.8),
                       deleteIconColor: Colors.white,
                       onDeleted: () => _removeIngredient(item),

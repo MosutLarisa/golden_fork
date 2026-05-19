@@ -29,11 +29,13 @@ class CategoryItem extends StatelessWidget {
               : (isDark ? Colors.grey[900] : Colors.white),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
+            // ignore: deprecated_member_use
             color: isSelected ? AppTheme.primary : Colors.grey.withOpacity(0.3),
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
+                    // ignore: deprecated_member_use
                     color: AppTheme.primary.withOpacity(0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),

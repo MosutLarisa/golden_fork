@@ -220,6 +220,7 @@ class _ImagePickerBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
+          // ignore: deprecated_member_use
           border: Border.all(color: AppTheme.primary.withOpacity(0.2)),
         ),
         child: selectedImage != null

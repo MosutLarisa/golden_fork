@@ -31,6 +31,7 @@ class EmptyStateWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
+                // ignore: deprecated_member_use
                 color: AppTheme.primary.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
@@ -76,6 +77,7 @@ class EmptyStateWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30),
                   ),
                   elevation: 5,
+                  // ignore: deprecated_member_use
                   shadowColor: AppTheme.primary.withOpacity(0.5),
                 ),
                 child: Text(

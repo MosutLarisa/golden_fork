@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // Culori constante (rămân la fel indiferent de temă)
-  static const Color primary = Color(0xFF4CAF50);
+  static const Color primary = Color.fromARGB(255, 219, 154, 97);
   static const Color secondary = Color(0xFFFF9800);
 
   // Acestea sunt culorile care provocau erori. Le-am pus aici ca să dispară liniile roșii.

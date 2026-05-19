@@ -142,6 +142,7 @@ class _EmptyShoppingState extends StatelessWidget {
           Icon(
             Icons.shopping_cart_outlined,
             size: 80,
+            // ignore: deprecated_member_use
             color: AppTheme.textLight.withOpacity(0.3),
           ),
           const SizedBox(height: 20),
@@ -199,6 +200,7 @@ class _ShoppingListItem extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(15),
           boxShadow: [
+            // ignore: deprecated_member_use
             BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10),
           ],
         ),

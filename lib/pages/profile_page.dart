@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../common/app_theme.dart';
@@ -292,7 +294,7 @@ class _CustomSwitchTile extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
       secondary: Icon(icon, color: AppTheme.primary),
       value: value,
-      activeColor: AppTheme.secondary,
+      activeThumbColor: AppTheme.secondary,
       onChanged: onChanged,
     );
   }

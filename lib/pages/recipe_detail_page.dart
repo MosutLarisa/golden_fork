@@ -56,6 +56,7 @@ class RecipeDetailPage extends StatelessWidget {
                     .map(
                       (day) => ActionChip(
                         label: Text(day),
+                        // ignore: deprecated_member_use
                         backgroundColor: AppTheme.primary.withOpacity(0.1),
                         labelStyle: const TextStyle(
                           color: AppTheme.primary,
@@ -68,6 +69,7 @@ class RecipeDetailPage extends StatelessWidget {
                             recipe.title,
                           );
                           if (context.mounted) Navigator.pop(context);
+                          // ignore: use_build_context_synchronously
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text("Planificat pentru $day!"),
@@ -203,12 +205,15 @@ class _InteractiveIngredientsSectionState
             duration: const Duration(milliseconds: 300), // Animație fluidă
             decoration: BoxDecoration(
               color: isChecked
+                  // ignore: deprecated_member_use
                   ? Colors.green.withOpacity(0.08)
                   : Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isChecked
+                    // ignore: deprecated_member_use
                     ? Colors.green.withOpacity(0.4)
+                    // ignore: deprecated_member_use
                     : Colors.grey.withOpacity(0.2),
                 width: isChecked ? 1.5 : 1.0,
               ),
@@ -216,6 +221,7 @@ class _InteractiveIngredientsSectionState
                   ? []
                   : [
                       BoxShadow(
+                        // ignore: deprecated_member_use
                         color: Colors.black.withOpacity(0.03),
                         blurRadius: 5,
                         offset: const Offset(0, 2),
@@ -255,6 +261,7 @@ class _InteractiveIngredientsSectionState
                           border: Border.all(
                             color: isChecked
                                 ? Colors.green
+                                // ignore: deprecated_member_use
                                 : Colors.grey.withOpacity(0.5),
                             width: 2,
                           ),
@@ -294,6 +301,7 @@ class _InteractiveIngredientsSectionState
                         icon: Icon(
                           Icons.add_shopping_cart,
                           color: isChecked
+                              // ignore: deprecated_member_use
                               ? Colors.grey.withOpacity(0.3)
                               : AppTheme.primary,
                           size: 22,
@@ -463,6 +471,7 @@ class _StatItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
+        // ignore: deprecated_member_use
         color: AppTheme.primary.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
       ),

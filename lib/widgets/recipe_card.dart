@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use, duplicate_ignore
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../models/recipe_model.dart';
@@ -33,6 +35,7 @@ class RecipeCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
+              // ignore: deprecated_member_use
               color: Colors.black.withOpacity(0.15),
               blurRadius: 15,
               offset: const Offset(0, 8),
@@ -55,7 +58,10 @@ class RecipeCard extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
+                      // ignore: duplicate_ignore
+                      // ignore: deprecated_member_use
                       Colors.black.withOpacity(0.2),
+                      // ignore: deprecated_member_use
                       Colors.black.withOpacity(0.85),
                     ],
                     stops: const [0.5, 0.75, 1.0],
@@ -69,10 +75,12 @@ class RecipeCard extends StatelessWidget {
                 right: 15,
                 child: Container(
                   decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.9),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
+                        // ignore: deprecated_member_use
                         color: Colors.black.withOpacity(0.1),
                         blurRadius: 8,
                       ),
