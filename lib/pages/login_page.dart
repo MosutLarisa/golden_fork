@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../common/app_theme.dart';
 import '../common/app_strings.dart';
+import '../widgets/golden_fork_logo.dart';
 import 'main_screen.dart';
 
 class LoginPage extends StatefulWidget {
@@ -15,6 +16,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
+
+  // Căsuțele de text sunt acum complet goale, gata să fie completate
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -113,37 +116,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  // --- FUNCȚIA MAGICĂ ACTUALIZATĂ PENTRU INTRARE DIRECTĂ ---
-  Future<void> _continueAsGuest() async {
-    setState(
-      () => _isLoading = true,
-    ); // Punem rotița de încărcare ca să arate profi
-
-    try {
-      // Aceasta e linia care te scapă de introducerea emailului mereu
-      await FirebaseAuth.instance.signInAnonymously();
-
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const MainScreen()),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Eroare la intrarea ca vizitator: $e'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-  // --------------------------------------------------------
-
   void _toggleAuthMode() {
     setState(() {
       _isLogin = !_isLogin;
@@ -218,19 +190,6 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 20),
 
                   _AuthToggle(isLogin: _isLogin, onToggle: _toggleAuthMode),
-
-                  const SizedBox(height: 20),
-                  const _DividerOr(),
-                  const SizedBox(height: 20),
-
-                  // Aici este butonul tău care acum va declanșa funcția corectă
-                  _isLoading
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                            color: AppTheme.primary,
-                          ),
-                        )
-                      : _GuestButton(onPressed: _continueAsGuest),
                 ],
               ),
             ),
@@ -253,11 +212,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Icon(
-          Icons.restaurant_menu_rounded,
-          size: 80,
-          color: AppTheme.primary,
-        ),
+        // AICI ESTE SECRETUL: Forțăm mărimea manual direct în pagina de Login
+        const GoldenForkLogo(size: 120),
+
         const SizedBox(height: 20),
         Text(
           isLogin ? AppStrings.welcomeBack : AppStrings.createAccount,
@@ -411,55 +368,6 @@ class _AuthToggle extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DividerOr extends StatelessWidget {
-  const _DividerOr();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(child: Divider(color: Colors.grey)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          child: Text(AppStrings.orText, style: TextStyle(color: Colors.grey)),
-        ),
-        Expanded(child: Divider(color: Colors.grey)),
-      ],
-    );
-  }
-}
-
-class _GuestButton extends StatelessWidget {
-  final VoidCallback onPressed;
-
-  const _GuestButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 55,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.explore_outlined, color: AppTheme.textDark),
-        label: const Text(
-          AppStrings.guestButton,
-          style: TextStyle(
-            color: AppTheme.textDark,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: Colors.grey.shade300, width: 2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-        ),
-      ),
     );
   }
 }

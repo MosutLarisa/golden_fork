@@ -1,11 +1,14 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // PACHETUL NOU
 import '../common/app_theme.dart';
 import '../common/app_strings.dart';
 import '../utils/favorite_service.dart';
-import '../utils/theme_manager.dart'; // Import obligatoriu
+import '../utils/theme_manager.dart';
 import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -17,14 +20,46 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   int _favoritesCount = 0;
-  // Inițializăm starea switch-ului bazându-ne pe setarea actuală a managerului
   bool _isDarkMode = themeManager.themeMode == ThemeMode.dark;
-  bool _notificationsEnabled = true;
+
+  File? _profileImage;
 
   @override
   void initState() {
     super.initState();
     _loadUserStats();
+    _loadProfileImage(); // Încărcăm poza salvată la deschiderea paginii
+  }
+
+  // FUNCȚIE NOUĂ: Citește poza salvată din memoria telefonului
+  Future<void> _loadProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final imagePath = prefs.getString('profile_image_path');
+
+    // Verificăm dacă există un drum salvat și dacă fișierul încă mai există fizic în telefon
+    if (imagePath != null && File(imagePath).existsSync()) {
+      if (mounted) {
+        setState(() {
+          _profileImage = File(imagePath);
+        });
+      }
+    }
+  }
+
+  // FUNCȚIE ACTUALIZATĂ: Alege poza și o salvează permanent
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      setState(() {
+        _profileImage = File(pickedFile.path);
+      });
+
+      // Salvăm adresa pozei în memoria permanentă a aplicației
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('profile_image_path', pickedFile.path);
+    }
   }
 
   Future<void> _loadUserStats() async {
@@ -40,12 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
     setState(() {
       _isDarkMode = value;
     });
-    // Această linie schimbă tema în toată aplicația
     themeManager.toggleTheme(value);
-  }
-
-  void _toggleNotifications(bool value) {
-    setState(() => _notificationsEnabled = value);
   }
 
   @override
@@ -53,7 +83,6 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
-      // scaffoldBackgroundColor se va schimba automat acum datorită temei
       appBar: AppBar(
         title: const Text(
           AppStrings.profileTitle,
@@ -65,15 +94,17 @@ class _ProfilePageState extends State<ProfilePage> {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
         child: Column(
           children: [
-            _ProfileHeader(email: user?.email, favoritesCount: _favoritesCount),
+            _ProfileHeader(
+              email: user?.email,
+              profileImage: _profileImage,
+              onImageTap: _pickImage,
+            ),
             const SizedBox(height: 30),
             _StatsBoard(favoritesCount: _favoritesCount),
             const SizedBox(height: 35),
             _SettingsSection(
               isDarkMode: _isDarkMode,
-              notificationsEnabled: _notificationsEnabled,
               onDarkModeChanged: _toggleDarkMode,
-              onNotificationsChanged: _toggleNotifications,
             ),
             const SizedBox(height: 40),
             const _LogoutButton(),
@@ -85,67 +116,91 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 }
 
-// --- WIDGET-URILE EXTRASE (Rămân la fel ca în Tranșa anterioară, dar se vor adapta la temă) ---
+// ============================================================================
+// WIDGET-URILE EXTRASE ȘI MODERNIZATE
+// ============================================================================
 
 class _ProfileHeader extends StatelessWidget {
   final String? email;
-  final int favoritesCount;
-  const _ProfileHeader({required this.email, required this.favoritesCount});
+  final File? profileImage;
+  final VoidCallback onImageTap;
+
+  const _ProfileHeader({
+    required this.email,
+    required this.profileImage,
+    required this.onImageTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final bool isMasterchef = favoritesCount >= 5;
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isMasterchef ? AppTheme.secondary : AppTheme.primary,
-              width: 3,
-            ),
-          ),
-          child: const CircleAvatar(
-            radius: 50,
-            backgroundColor: Colors.white,
-            child: Icon(Icons.person, size: 50, color: Colors.grey),
-          ),
-        ),
-        const SizedBox(height: 15),
-        Text(
-          email ?? AppStrings.guestUser,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
-          decoration: BoxDecoration(
-            color: isMasterchef
-                ? AppTheme.secondary.withOpacity(0.15)
-                : AppTheme.primary.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        // Avatarul cu funcție de schimbare a pozei
+        GestureDetector(
+          onTap: onImageTap,
+          child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              Icon(
-                isMasterchef
-                    ? Icons.workspace_premium_rounded
-                    : Icons.star_border_rounded,
-                color: isMasterchef ? AppTheme.secondary : AppTheme.primary,
-                size: 20,
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.primary, width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.primary.withOpacity(0.2),
+                      blurRadius: 15,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: CircleAvatar(
+                  radius: 55, // Puțin mai mare pentru a arăta mai bine
+                  backgroundColor: Colors.grey.shade200,
+                  // Dacă avem poză o afișăm, altfel punem iconița standard
+                  backgroundImage: profileImage != null
+                      ? FileImage(profileImage!)
+                      : null,
+                  child: profileImage == null
+                      ? const Icon(Icons.person, size: 55, color: Colors.grey)
+                      : null,
+                ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                isMasterchef ? AppStrings.badgeChef : AppStrings.badgeBeginner,
-                style: TextStyle(
-                  color: isMasterchef ? AppTheme.secondary : AppTheme.primary,
-                  fontWeight: FontWeight.bold,
+              // Butonul mic cu camera foto (arată că poate fi editat)
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      width: 3,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.camera_alt_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 20),
+
+        // Email-ul utilizatorului (fără insignă)
+        Text(
+          email ?? AppStrings.guestUser,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 5),
+        const Text(
+          "Membru Golden Fork",
+          style: TextStyle(fontSize: 14, color: Colors.grey),
         ),
       ],
     );
@@ -187,6 +242,7 @@ class _StatCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
+
   const _StatCard({
     required this.title,
     required this.value,
@@ -199,7 +255,7 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor, // Se adaptează la temă
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10),
@@ -227,15 +283,11 @@ class _StatCard extends StatelessWidget {
 
 class _SettingsSection extends StatelessWidget {
   final bool isDarkMode;
-  final bool notificationsEnabled;
   final ValueChanged<bool> onDarkModeChanged;
-  final ValueChanged<bool> onNotificationsChanged;
 
   const _SettingsSection({
     required this.isDarkMode,
-    required this.notificationsEnabled,
     required this.onDarkModeChanged,
-    required this.onNotificationsChanged,
   });
 
   @override
@@ -252,6 +304,9 @@ class _SettingsSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10),
+            ],
           ),
           child: Column(
             children: [
@@ -262,11 +317,63 @@ class _SettingsSection extends StatelessWidget {
                 onChanged: onDarkModeChanged,
               ),
               const Divider(height: 1, indent: 20, endIndent: 20),
-              _CustomSwitchTile(
-                title: AppStrings.notifications,
-                icon: Icons.notifications_active_outlined,
-                value: notificationsEnabled,
-                onChanged: onNotificationsChanged,
+
+              // ADĂUGARE NOUĂ: Butoane utile pentru un profil complet
+              ListTile(
+                leading: const Icon(
+                  Icons.help_outline_rounded,
+                  color: AppTheme.primary,
+                ),
+                title: const Text(
+                  "Ajutor și Suport",
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+                onTap: () {
+                  // Aici poți adăuga un dialog sau o pagină viitoare
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        "Secțiunea de suport va fi disponibilă curând.",
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const Divider(height: 1, indent: 20, endIndent: 20),
+
+              ListTile(
+                leading: const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppTheme.primary,
+                ),
+                title: const Text(
+                  "Despre aplicație",
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: Colors.grey,
+                ),
+                onTap: () {
+                  showAboutDialog(
+                    context: context,
+                    applicationName: "Golden Fork",
+                    applicationVersion: "1.0.0",
+                    applicationLegalese:
+                        "© 2024 Golden Fork. Toate drepturile rezervate.",
+                    applicationIcon: const Icon(
+                      Icons.restaurant,
+                      size: 40,
+                      color: AppTheme.primary,
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -281,6 +388,7 @@ class _CustomSwitchTile extends StatelessWidget {
   final IconData icon;
   final bool value;
   final ValueChanged<bool> onChanged;
+
   const _CustomSwitchTile({
     required this.title,
     required this.icon,
@@ -302,6 +410,7 @@ class _CustomSwitchTile extends StatelessWidget {
 
 class _LogoutButton extends StatelessWidget {
   const _LogoutButton();
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(

@@ -1,4 +1,7 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'; // Pentru vibrații (Haptic Feedback)
 import 'package:shared_preferences/shared_preferences.dart';
 import '../common/app_theme.dart';
 import '../common/app_strings.dart';
@@ -29,11 +32,32 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   }
 
   Future<void> _removeItem(int index) async {
+    // Adăugăm o mică vibrație când utilizatorul bifează un produs
+    HapticFeedback.lightImpact();
+
     final prefs = await SharedPreferences.getInstance();
+    final removedItem = _shoppingList[index];
+
     setState(() {
       _shoppingList.removeAt(index);
     });
+
     await prefs.setStringList('shopping_list', _shoppingList);
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Bifat: $removedItem'),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green.shade600,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _clearAll() async {
@@ -41,18 +65,36 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
         await showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text(AppStrings.clearListDialogTitle),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text(
+              AppStrings.clearListDialogTitle,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             content: const Text(AppStrings.clearListDialogContent),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text(AppStrings.cancel),
+                child: const Text(
+                  AppStrings.cancel,
+                  style: TextStyle(color: Colors.grey),
+                ),
               ),
-              TextButton(
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
                 onPressed: () => Navigator.pop(context, true),
                 child: const Text(
                   AppStrings.deleteAll,
-                  style: TextStyle(color: Colors.red),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -72,63 +114,150 @@ class _ShoppingListPageState extends State<ShoppingListPage> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: AppTheme.primary)),
+      );
     }
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           AppStrings.shoppingTitle,
           style: TextStyle(
-            color: AppTheme.textDark,
-            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.white : AppTheme.textDark,
+            fontWeight: FontWeight.w900,
+            fontSize: 24,
           ),
         ),
         elevation: 0,
-        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        centerTitle: false,
         actions: [
           if (_shoppingList.isNotEmpty)
-            IconButton(
-              icon: const Icon(
-                Icons.delete_sweep_rounded,
-                color: Colors.redAccent,
-                size: 28,
+            Padding(
+              padding: const EdgeInsets.only(right: 10.0),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.delete_sweep_rounded,
+                  color: Colors.redAccent,
+                  size: 28,
+                ),
+                onPressed: _clearAll,
+                tooltip: AppStrings.clearListTooltip,
               ),
-              onPressed: _clearAll,
-              tooltip: AppStrings.clearListTooltip,
             ),
         ],
       ),
       body: _shoppingList.isEmpty
           ? const _EmptyShoppingState()
-          : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              itemCount: _shoppingList.length,
-              itemBuilder: (context, index) {
-                final item = _shoppingList[index];
-                return _ShoppingListItem(
-                  item: item,
-                  index: index,
-                  onDismissed: () {
-                    _removeItem(index);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Ați cumpărat: $item'),
-                        duration: const Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                  onCheckPressed: () => _removeItem(index),
-                );
-              },
+          : Column(
+              children: [
+                // Un Header modern care îți arată progresul/totalul
+                _ShoppingSummaryCard(itemCount: _shoppingList.length),
+
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    itemCount: _shoppingList.length,
+                    itemBuilder: (context, index) {
+                      final item = _shoppingList[index];
+                      return _ShoppingListItem(
+                        item: item,
+                        index: index,
+                        onDismissed: () =>
+                            _removeItem(index), // Ștergem la swipe
+                        onCheckPressed: () =>
+                            _removeItem(index), // Sau ștergem la buton
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
     );
   }
 }
 
 // ============================================================================
-// WIDGET-URI EXTRASE CA CLASE PRIVATE
+// WIDGET-URI EXTRASE ȘI MODERNIZATE
 // ============================================================================
+
+// NOUL HEADER REZUMATIV
+class _ShoppingSummaryCard extends StatelessWidget {
+  final int itemCount;
+
+  const _ShoppingSummaryCard({required this.itemCount});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppTheme.primary, AppTheme.secondary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primary.withOpacity(0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.shopping_basket_rounded,
+              color: Colors.white,
+              size: 30,
+            ),
+          ),
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Lista ta",
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  itemCount == 1
+                      ? "1 produs rămas"
+                      : "$itemCount produse rămase",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _EmptyShoppingState extends StatelessWidget {
   const _EmptyShoppingState();
@@ -136,30 +265,42 @@ class _EmptyShoppingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.shopping_cart_outlined,
-            size: 80,
-            // ignore: deprecated_member_use
-            color: AppTheme.textLight.withOpacity(0.3),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            AppStrings.emptyShoppingList,
-            style: TextStyle(
-              fontSize: 20,
-              color: AppTheme.textDark,
-              fontWeight: FontWeight.bold,
+      child: Padding(
+        padding: const EdgeInsets.all(30.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(30),
+              decoration: BoxDecoration(
+                color: AppTheme.primary.withOpacity(0.05),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppTheme.primary.withOpacity(0.2),
+                  width: 2,
+                  style: BorderStyle.solid,
+                ),
+              ),
+              child: Icon(
+                Icons.shopping_cart_outlined,
+                size: 80,
+                color: AppTheme.primary.withOpacity(0.5),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            AppStrings.emptyShoppingSub,
-            style: TextStyle(color: AppTheme.textLight),
-          ),
-        ],
+            const SizedBox(height: 30),
+            const Text(
+              AppStrings.emptyShoppingList,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              "Explorează rețetele și adaugă ingredientele de care ai nevoie pentru a găti.",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey, fontSize: 15, height: 1.4),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -180,49 +321,76 @@ class _ShoppingListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Dismissible(
       key: Key(item + index.toString()),
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
+        padding: const EdgeInsets.only(right: 25),
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: Colors.redAccent,
           borderRadius: BorderRadius.circular(15),
         ),
-        child: const Icon(Icons.delete, color: Colors.white),
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: Colors.white,
+          size: 28,
+        ),
       ),
       onDismissed: (direction) => onDismissed(),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor, // Acum suportă corect Dark Mode
           borderRadius: BorderRadius.circular(15),
-          boxShadow: [
-            // ignore: deprecated_member_use
-            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10),
-          ],
+          border: Border.all(
+            color: isDark ? Colors.grey.withOpacity(0.2) : Colors.transparent,
+          ),
+          boxShadow: isDark
+              ? []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
         ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 5,
-          ),
-          leading: const Icon(
-            Icons.shopping_basket_outlined,
-            color: AppTheme.primary,
-          ),
-          title: Text(
-            item,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-          ),
-          trailing: IconButton(
-            icon: const Icon(
-              Icons.check_circle_outline,
-              color: AppTheme.secondary,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(15),
+            onTap: onCheckPressed, // Dacă apasă oriunde pe card, se bifează
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              child: Row(
+                children: [
+                  // Noul Checkbox animat vizual
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppTheme.primary, width: 2),
+                    ),
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white : AppTheme.textDark,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            onPressed: onCheckPressed,
           ),
         ),
       ),
